@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CarPing - V2V Assistance</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: white;
+        text-align: center;
+        margin: 0;
+    }
+
+    .container {
+        padding: 40px;
+    }
+
+    .card {
+        background: #1e293b;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 400px;
+        margin: auto;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        animation: fadeIn 0.5s ease;
+    }
+
+    button {
+        padding: 12px 20px;
+        margin: 10px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .danger {
+        background: #ef4444;
+        color: white;
+    }
+
+    .success {
+        background: #22c55e;
+        color: white;
+    }
+
+    .loader {
+        margin: 20px auto;
+        border: 6px solid #334155;
+        border-top: 6px solid #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SCREEN 1 -->
+    <div id="screen1" class="card">
+        <h2>🚗 CarPing</h2>
+        <p>Your vehicle needs assistance</p>
+
+        <button class="danger" onclick="sendEmergency()">🚨 Emergency Help</button>
+        <button class="primary" onclick="sendNormal()">Send Help Request</button>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loading" class="card" style="display:none;">
+        <h3 id="loadingText">Scanning nearby vehicles...</h3>
+        <div class="loader"></div>
+    </div>
+
+    <!-- SCREEN 2 -->
+    <div id="screen2" class="card" style="display:none;">
+        <h2>🚨 Alert Received</h2>
+        <p>Nearby vehicle needs assistance</p>
+        <p id="distance"></p>
+
+        <button class="success" onclick="acceptHelp()">Accept</button>
+        <button class="primary" onclick="ignoreHelp()">Ignore</button>
+    </div>
+
+    <!-- SCREEN 3 -->
+    <div id="screen3" class="card" style="display:none;">
+        <h2>✅ Assistance Confirmed</h2>
+        <p>Connecting drivers...</p>
+    </div>
+
+    <!-- IGNORE SCREEN -->
+    <div id="screen4" class="card" style="display:none;">
+        <h2>📡 Expanding Search</h2>
+        <p>No response. Broadcasting to more vehicles...</p>
+    </div>
+
+</div>
+
+<script>
+
+function showScreen(id) {
+    document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+}
+
+function sendEmergency() {
+    showScreen('loading');
+    document.getElementById('loadingText').innerText = "🚨 Emergency Mode Activated...";
+    setTimeout(findVehicle, 2000);
+}
+
+function sendNormal() {
+    showScreen('loading');
+    document.getElementById('loadingText').innerText = "Scanning nearby vehicles...";
+    setTimeout(findVehicle, 2000);
+}
+
+function findVehicle() {
+    showScreen('screen2');
+
+    let dist = (Math.random() * 2 + 0.5).toFixed(2);
+    document.getElementById('distance').innerText = "Vehicle is " + dist + " km away";
+}
+
+function acceptHelp() {
+    showScreen('screen3');
+
+    // Save state
+    localStorage.setItem("v2v_action", "helpAccepted");
+
+    // Redirect back after delay
+    setTimeout(() => {
+        window.location.href = "index.html";
+    }, 2000);
+}
+
+function ignoreHelp() {
+    showScreen('screen4');
+
+    setTimeout(() => {
+        showScreen('loading');
+        document.getElementById('loadingText').innerText = "Expanding search radius...";
+        setTimeout(findVehicle, 2000);
+    }, 2000);
+}
+
+</script>
+
+</body>
+</html>

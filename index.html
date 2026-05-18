@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V2V Digital Twin Environment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="appContainer">
+        <!-- Main Simulation Canvas -->
+        <div id="simArea">
+            <canvas id="roadCanvas"></canvas>
+            
+            <!-- Narration Mode Overlay -->
+            <div id="narrationOverlay" class="hidden">
+                <div class="narrationText">System initializing...</div>
+            </div>
+        </div>
+
+        <!-- Right Side Control Panel -->
+        <div id="controlPanel">
+            <div class="panelSection header">
+                <h2>V2V SYSTEM CORE</h2>
+                <div class="status-indicator"></div>
+            </div>
+
+            <!-- Radar System -->
+            <div class="panelSection">
+                <h3>Radar Uplink</h3>
+                <canvas id="radarCanvas"></canvas>
+            </div>
+
+            <!-- Environment Controls -->
+            <div class="panelSection">
+                <h3>Environment Controls</h3>
+                <div class="control-row">
+                    <label>Day/Night</label>
+                    <label class="switch">
+                        <input type="checkbox" id="dayNightToggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="control-row">
+                    <label>Fog Density (<span id="fogVal">0</span>%)</label>
+                    <input type="range" id="fogSlider" min="0" max="100" value="0">
+                </div>
+                <div class="control-row">
+                    <label>Traffic Density (<span id="trafficVal">5</span>)</label>
+                    <input type="range" id="trafficSlider" min="1" max="15" value="5">
+                </div>
+            </div>
+
+            <!-- Demo Mode -->
+            <div class="panelSection">
+                <h3>Demo Actions</h3>
+                <div class="btn-grid">
+                    <button class="demo-btn btn-danger" onclick="window.triggerDemo('breakdown')">Trigger Breakdown</button>
+                    <button class="demo-btn btn-medical" onclick="window.triggerDemo('medical')">Medical Emergency</button>
+                    <button class="demo-btn btn-warning" onclick="window.triggerDemo('no_help')">No Nearby Help (Signal Loss)</button>
+                    <!-- NEW BUTTON -->
+                    <button class="demo-btn" onclick="window.location.href='index1.html'">
+                        Go to User Page
+                    </button>
+                </div>
+                <div class="speed-controls">
+                    <button class="speed-btn active" onclick="window.setSpeed(1)">1x</button>
+                    <button class="speed-btn" onclick="window.setSpeed(2)">2x</button>
+                    <button class="speed-btn" onclick="window.setSpeed(4)">4x</button>
+                </div>
+            </div>
+
+            <!-- Analytics & Timeline -->
+            <div class="panelSection" id="analyticsSection">
+                <h3>Log & Analytics</h3>
+                <div class="analytics-stats">
+                    <div>Avg Response: <span id="avgResponse">--</span>s</div>
+                    <div>Active Emergencies: <span id="activeEmg">0</span></div>
+                    <div>Success Rate: <span id="successRate">100</span>%</div>
+                </div>
+                <div id="logList"></div>
+            </div>
+            
+            <!-- Process Timeline Container -->
+            <div class="panelSection" id="timelineContainer">
+                <h3>Current Timeline</h3>
+                <div id="timelineProgress">
+                    <!-- Dynamic steps injected here -->
+                    <div class="timeline-empty">Monitoring...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Popup Panel -->
+    <div id="emergencyPopup" class="hidden">
+        <div class="popup-header">
+            <h3>Emergency Override</h3>
+            <button onclick="window.closeEmergencyPopup()">X</button>
+        </div>
+        <div class="popup-body">
+            <p>Target: <span id="targetPlate"></span></p>
+            <div id="issueOptions">
+                <h4>Select Incident Type:</h4>
+                <button class="option-btn" onclick="window.confirmEmergency('breakdown', 'tire')">Tire Puncture</button>
+                <button class="option-btn" onclick="window.confirmEmergency('breakdown', 'engine')">Engine Failure</button>
+                <button class="option-btn" onclick="window.confirmEmergency('medical', 'general')">Medical Critical</button>
+            </div>
+            <div class="driver-cond">
+                <label>Driver Condition:</label>
+                <select id="driverCondition">
+                    <option value="conscious">Conscious</option>
+                    <option value="injured">Injured</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Responder Prompt Popup -->
+    <div id="responderPopup" class="hidden">
+        <div class="popup-header" style="background:#00f0ff; color:#000;">
+            <h3>Incoming SOS Request</h3>
+        </div>
+        <div class="popup-body">
+            <p>Target ID: <strong id="reqTargetId">--</strong> needs help!</p>
+            <p>Distance: <span id="reqDistance">--</span>m</p>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="option-btn" style="border-color:#00ff00; color:#00ff00" onclick="window.resolveResponderPrompt(true)">Accept</button>
+                <button class="option-btn" style="border-color:#ff3333; color:#ff3333" onclick="window.resolveResponderPrompt(false)">Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
